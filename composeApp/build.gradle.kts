@@ -6,9 +6,9 @@ plugins {
     alias(libs.plugins.composeMultiplatform)
     alias(libs.plugins.composeCompiler)
     alias(libs.plugins.kotlinSerialization)
-    alias(libs.plugins.googleServices)
     alias(libs.plugins.room)
     alias(libs.plugins.ksp)
+    alias(libs.plugins.google.gms.google.services)
 }
 
 kotlin {
@@ -37,22 +37,32 @@ kotlin {
             implementation(libs.koin.android)
             implementation(libs.koin.compose)
             implementation(libs.navigation.compose)
-            
-            // Firebase Android dependencies - using string notation for BOM due to Kotlin 2.3+ Provider issues
+
+            // Firebase Android dependencies
             implementation(platform("com.google.firebase:firebase-bom:34.12.0"))
             implementation("com.google.firebase:firebase-config-ktx:21.0.0")
             implementation(libs.firebase.auth.ktx)
             implementation(libs.firebase.firestore.ktx)
             implementation(libs.firebase.messaging.ktx)
-            
+
             implementation(libs.credentials)
             implementation(libs.credentials.play.services.auth)
             implementation(libs.googleid)
-            
+
             implementation(libs.kotlinx.coroutines.play.services)
             implementation(libs.workmanager.ktx)
             implementation(libs.datastore.preferences)
+
+            // Room específico para Android (aquí sí puede ir room-ktx)
+            implementation(libs.room.ktx)
+
+            implementation(project.dependencies.platform(libs.firebase.bom))
+            implementation(libs.firebase.config)
+            implementation(libs.firebase.database)
+            implementation(libs.kotlinx.coroutines.play.services)
+
         }
+
         commonMain.dependencies {
             implementation(libs.compose.runtime)
             implementation(libs.compose.foundation)
@@ -67,13 +77,17 @@ kotlin {
             implementation(libs.koin.compose.viewmodel)
             implementation(libs.navigation.compose)
             implementation(libs.kotlinx.serialization.json)
+
+            // --- CORRECCIÓN AQUÍ ---
+            // Solo runtime y sqlite-bundled. room-ktx se ELIMINA de aquí.
             implementation(libs.room.runtime)
-            implementation(libs.room.ktx)
             implementation(libs.androidx.sqlite.bundled)
-            
+            // -----------------------
+
             implementation(libs.kotlinx.datetime)
             implementation(libs.compose.material.icons.extended)
         }
+
         commonTest.dependencies {
             implementation(libs.kotlin.test)
         }
@@ -112,7 +126,11 @@ room {
 }
 
 dependencies {
+    implementation(libs.firebase.database)
+    implementation(libs.firebase.messaging)
     debugImplementation(libs.compose.uiTooling)
+
+    // Procesadores KSP para Room
     add("kspAndroid", libs.room.compiler)
     add("kspIosSimulatorArm64", libs.room.compiler)
     add("kspIosArm64", libs.room.compiler)
