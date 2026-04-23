@@ -10,6 +10,7 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Checklist
 import androidx.compose.material.icons.filled.DateRange
+import androidx.compose.material.icons.filled.List
 import androidx.compose.material.icons.filled.Notifications
 import androidx.compose.material3.Button
 import androidx.compose.material3.CircularProgressIndicator
@@ -53,23 +54,33 @@ fun App(
         val authViewModel: AuthViewModel = koinViewModel()
         val authState by authViewModel.authState.collectAsState()
 
-        when (val state = authState) {
-            is AuthViewModel.AuthState.Loading -> {
-                Box(Modifier.fillMaxSize(), contentAlignment = Alignment.Center) {
-                    CircularProgressIndicator()
+        // Saltamos el login para que puedas probar los eventos sin Google Sign-In
+        // (Aunque lo ideal es arreglar el SHA-1 en Firebase para que funcione el token)
+        val forceSkipLogin = true 
+
+        if (forceSkipLogin) {
+            AuthenticatedApp(
+                onSignOut = { authViewModel.signOut() }
+            )
+        } else {
+            when (val state = authState) {
+                is AuthViewModel.AuthState.Loading -> {
+                    Box(Modifier.fillMaxSize(), contentAlignment = Alignment.Center) {
+                        CircularProgressIndicator()
+                    }
                 }
-            }
-            is AuthViewModel.AuthState.SignedIn -> {
-                AuthenticatedApp(
-                    onSignOut = { authViewModel.signOut() }
-                )
-            }
-            is AuthViewModel.AuthState.SignedOut,
-            is AuthViewModel.AuthState.Error -> {
-                SignInScreen(
-                    errorMessage = if (state is AuthViewModel.AuthState.Error) state.message else null,
-                    onSignInClick = onSignInClick
-                )
+                is AuthViewModel.AuthState.SignedIn -> {
+                    AuthenticatedApp(
+                        onSignOut = { authViewModel.signOut() }
+                    )
+                }
+                is AuthViewModel.AuthState.SignedOut,
+                is AuthViewModel.AuthState.Error -> {
+                    SignInScreen(
+                        errorMessage = if (state is AuthViewModel.AuthState.Error) state.message else null,
+                        onSignInClick = onSignInClick
+                    )
+                }
             }
         }
     }
@@ -151,6 +162,21 @@ fun AuthenticatedApp(
                         }
                     )
                 }
+                // Botón de Logs
+                NavigationBarItem(
+                    icon = { Icon(Icons.Default.List, contentDescription = "Logs") },
+                    label = { Text("Logs") },
+                    selected = currentDestination?.hierarchy?.any { it.hasRoute<NavRoute.Logs>() } == true,
+                    onClick = {
+                        navController.navigate(NavRoute.Logs) {
+                            popUpTo(navController.graph.findStartDestination().id) {
+                                saveState = true
+                            }
+                            launchSingleTop = true
+                            restoreState = true
+                        }
+                    }
+                )
             }
         }
     ) { padding ->

@@ -12,6 +12,7 @@ object NotificationHelper {
 
     const val CHANNEL_DAILY_SUMMARY = "daily_summary"
     const val CHANNEL_DUE_DATE_REMINDER = "due_date_reminder"
+    const val CHANNEL_CONFIG_UPDATES = "config_updates"
 
     fun createNotificationChannels(context: Context) {
         val notificationManager = context.getSystemService(Context.NOTIFICATION_SERVICE) as NotificationManager
@@ -32,7 +33,15 @@ object NotificationHelper {
             description = "Reminders for tasks due today"
         }
 
-        notificationManager.createNotificationChannels(listOf(dailySummaryChannel, dueDateChannel))
+        val configChannel = NotificationChannel(
+            CHANNEL_CONFIG_UPDATES,
+            "Config Updates",
+            NotificationManager.IMPORTANCE_DEFAULT
+        ).apply {
+            description = "Notifications when app settings change remotely"
+        }
+
+        notificationManager.createNotificationChannels(listOf(dailySummaryChannel, dueDateChannel, configChannel))
     }
 
     private fun createPendingIntent(context: Context): PendingIntent {
@@ -43,6 +52,21 @@ object NotificationHelper {
             intent,
             PendingIntent.FLAG_UPDATE_CURRENT or PendingIntent.FLAG_IMMUTABLE
         )
+    }
+
+    fun showConfigUpdateNotification(context: Context, key: String, newValue: String) {
+        val notificationManager = context.getSystemService(Context.NOTIFICATION_SERVICE) as NotificationManager
+
+        val notification = NotificationCompat.Builder(context, CHANNEL_CONFIG_UPDATES)
+            .setSmallIcon(R.drawable.ic_notification)
+            .setContentTitle("Setting Updated")
+            .setContentText("The value for '$key' has changed to: $newValue")
+            .setPriority(NotificationCompat.PRIORITY_DEFAULT)
+            .setAutoCancel(true)
+            .setContentIntent(createPendingIntent(context))
+            .build()
+
+        notificationManager.notify(key.hashCode(), notification)
     }
 
     fun showDailySummaryNotification(context: Context, incompleteCount: Int) {

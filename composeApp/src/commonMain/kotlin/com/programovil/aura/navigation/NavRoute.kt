@@ -15,4 +15,7 @@ sealed class NavRoute {
 
     @Serializable
     data object Habit : NavRoute()
+
+    @Serializable
+    data object Logs : NavRoute()
 }

@@ -8,9 +8,12 @@ import androidx.navigation.toRoute
 import com.programovil.aura.habit.presentation.screen.HabitScreen
 import com.programovil.aura.notification.presentation.screen.NotificationSettingsScreen
 import com.programovil.aura.notification.presentation.viewmodel.NotificationViewModel
+import com.programovil.aura.shared.presentation.AppEventViewModel
+import com.programovil.aura.shared.presentation.AppEventsScreen
 import com.programovil.aura.todo.presentation.screen.TodoScreen
 import com.programovil.aura.todo.presentation.viewmodel.TodoViewModel
 import org.koin.compose.koinInject
+import org.koin.compose.viewmodel.koinViewModel
 
 @Composable
 fun AppNavHost(
@@ -40,6 +43,10 @@ fun AppNavHost(
                 viewModel = notificationViewModel,
                 onBackClick = { navController.popBackStack() }
             )
+        }
+        composable<NavRoute.Logs> {
+            val logsViewModel: AppEventViewModel = koinViewModel()
+            AppEventsScreen(viewModel = logsViewModel)
         }
     }
 }

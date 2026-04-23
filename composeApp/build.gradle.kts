@@ -37,6 +37,7 @@ kotlin {
             implementation(libs.koin.android)
             implementation(libs.koin.compose)
             implementation(libs.navigation.compose)
+            implementation(libs.androidx.lifecycle.process)
 
             // Firebase Android dependencies
             implementation(platform("com.google.firebase:firebase-bom:34.12.0"))
